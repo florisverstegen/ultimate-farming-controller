@@ -6,11 +6,16 @@ paneeltjes die met stekkers aan de hoofdunit hangen.
 
 ## Hardware
 
-- **Microcontroller:** Raspberry Pi Pico (RP2040); Pico 2 (RP2350) wordt ook ondersteund
+- **Microcontroller:** Raspberry Pi Pico 2 (RP2350), env `pico2` (standaard); Pico (RP2040) via env `pico`
 - **Knoppen:** keten van 74HC165-schuifregisters (parallel-in, serial-out)
-  - Huidige testopstelling: 2 losse 74HC165 (DIP) op een breadboard = 16 ingangen
-  - Eindsituatie: 74HC165-borden van 24 ingangen (3 chips) met PH2.0-connectoren,
-    1 bord per module, doorgelust met 5-polige PH2.0-kabels
+  - Huidige testopstelling: 1 kant-en-klaar 74HC165-bord met 24 ingangen (3 chips)
+    (AliExpress item 1005013430566527, variant A). Pull-ups (10k) en ontkoppel-C op het bord.
+  - Bord heeft 6 PH2.0-connectoren voor knoppen (elk 4 ingangen + GND) en twee
+    5-polige PH2.0-ketenconnectoren:
+    - **OUT** (GND, SCK, CS, 5V, MISO): gaat richting de Pico
+    - **IN** (GND, Clock, Latch, 5V, Data): voor het volgende bord in de keten
+  - Eindsituatie: 1 bord per module, doorgelust met 5-polige PH2.0-kabels
+  - Eerdere zelfbouw met 2 losse DIP-chips had een bedradingsfout op de latchlijn (niet opgelost)
   - Knoppen schakelen naar GND, 10k pull-up naar 3,3 V -> ingedrukt = LOW
 - **Analoge assen (later):** ADS1115 (16-bit, I2C) met B10K-potmeters
 - **Encoders (later):** EC11, A/B rechtstreeks op Pico-GPIO (uitlezen via PIO),
@@ -25,23 +30,26 @@ paneeltjes die met stekkers aan de hoofdunit hangen.
 
 ## Pinverdeling
 
-| Pico pin | Functie | 74HC165 pin |
-|---|---|---|
-| GP2 | LOAD (SH/LD) | 1, alle chips |
-| GP3 | CLOCK (CLK) | 2, alle chips |
-| GP4 | DATA (QH van chip 1) | 9 van chip 1 |
-| 3V3 | voeding | 16 |
-| GND | massa | 8, en 15 (CLK INH) |
+| Pico pin | Functie | Bord-connector OUT | 74HC165 pin |
+|---|---|---|---|
+| GP2 | LOAD (SH/LD) | CS | 1, alle chips |
+| GP3 | CLOCK (CLK) | SCK | 2, alle chips |
+| GP4 | DATA (QH van chip 1) | MISO | 9 van chip 1 |
+| 3V3 | voeding | "5V" (krijgt 3,3 V!) | 16 |
+| GND | massa | GND | 8, en 15 (CLK INH) |
 
 Ketenvolgorde: chip 1 QH -> Pico, chip 1 SER (pin 10) <- chip 2 QH, laatste chip SER -> GND.
 
-Bitvolgorde in de code: bit 0..7 = chip 1 ingang H..A, bit 8..15 = chip 2 ingang H..A.
+Bitvolgorde in de code: per chip 8 bits (H..A), chip 1 = dichtst bij de Pico.
+Welke bordingang (1-24) bij welk bitnummer hoort, wordt in de monitor vastgesteld.
+
+Gepland (nog niet aangesloten): 4 moduslampjes via ULN2803A op GP10-GP13 (PWM).
 
 ## Commando's
 
 ```bash
-pio run                    # compileren (Pico)
-pio run -e pico2           # compileren voor Pico 2
+pio run                    # compileren (standaard: Pico 2)
+pio run -e pico            # compileren voor Pico (RP2040)
 pio run -t upload          # compileren + uploaden
 pio device monitor         # seriele monitor (115200 baud)
 pio run -t upload && pio device monitor   # alles in een keer
