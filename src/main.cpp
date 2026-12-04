@@ -20,7 +20,7 @@ constexpr uint8_t PIN_LOAD  = 2;  // 74HC165 pin 1 (SH/LD), alle chips
 constexpr uint8_t PIN_CLOCK = 3;  // 74HC165 pin 2 (CLK), alle chips
 constexpr uint8_t PIN_DATA  = 4;  // 74HC165 pin 9 (QH) van chip 1 (dichtst bij Pico)
 
-constexpr uint8_t NUM_CHIPS  = 2;
+constexpr uint8_t NUM_CHIPS  = 3;  // 1 kant-en-klaar bord = 3 chips = 24 ingangen
 constexpr uint8_t NUM_INPUTS = NUM_CHIPS * 8;
 
 constexpr uint32_t CLOCK_DELAY_US = 2;    // ~250 kHz; verhogen bij lange kabels
@@ -64,7 +64,7 @@ static void printLegend() {
   Serial.print(NUM_CHIPS);
   Serial.print(F(", ingangen: "));
   Serial.println(NUM_INPUTS);
-  Serial.println(F("Bitvolgorde: bit 0..7 = chip 1 ingang H..A, bit 8..15 = chip 2 ingang H..A"));
+  Serial.println(F("Bitvolgorde: per chip 8 bits (H..A), chip 1 = dichtst bij de Pico"));
   Serial.println(F("Weergave: links bit 0, '1' = ingedrukt"));
   printHelp();
   Serial.println();
