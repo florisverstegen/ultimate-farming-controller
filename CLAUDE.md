@@ -8,7 +8,7 @@ paneeltjes die met stekkers aan de hoofdunit hangen.
 
 - **Microcontroller:** Raspberry Pi Pico 2 (RP2350), env `pico2` (standaard); Pico (RP2040) via env `pico`
 - **Knoppen:** keten van 74HC165-schuifregisters (parallel-in, serial-out)
-  - Huidige testopstelling: 1 kant-en-klaar 74HC165-bord met 24 ingangen (3 chips)
+  - Huidige testopstelling: 2 kant-en-klare 74HC165-borden in keten, elk 24 ingangen (3 chips)
     (AliExpress item 1005013430566527, variant A). Pull-ups (10k) en ontkoppel-C op het bord.
   - Bord heeft 6 PH2.0-connectoren voor knoppen (elk 4 ingangen + GND) en twee
     5-polige PH2.0-ketenconnectoren:
@@ -40,7 +40,11 @@ paneeltjes die met stekkers aan de hoofdunit hangen.
 
 Ketenvolgorde: chip 1 QH -> Pico, chip 1 SER (pin 10) <- chip 2 QH, laatste chip SER -> GND.
 
-Bitvolgorde in de code: per chip 8 bits (H..A), chip 1 = dichtst bij de Pico.
+Borden in keten: bord 1 OUT -> Pico, bord 1 IN -> bord 2 OUT (5-polige PH2.0-kabel, 1-op-1).
+Aantal borden instellen met `NUM_BOARDS` in `src/main.cpp`.
+
+Bitvolgorde in de code: bord 1 (dichtst bij de Pico) eerst, per chip 8 bits (H..A).
+Globaal bitnummer = (bord - 1) * 24 + bit op het bord.
 Welke bordingang (1-24) bij welk bitnummer hoort, wordt in de monitor vastgesteld.
 
 Gepland (nog niet aangesloten): 4 moduslampjes via ULN2803A op GP10-GP13 (PWM).
