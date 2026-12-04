@@ -20,7 +20,13 @@ constexpr uint8_t PIN_LOAD  = 2;  // 74HC165 pin 1 (SH/LD), alle chips
 constexpr uint8_t PIN_CLOCK = 3;  // 74HC165 pin 2 (CLK), alle chips
 constexpr uint8_t PIN_DATA  = 4;  // 74HC165 pin 9 (QH) van chip 1 (dichtst bij Pico)
 
-constexpr uint8_t NUM_CHIPS  = 3;  // 1 kant-en-klaar bord = 3 chips = 24 ingangen
+// Keten van kant-en-klare borden (elk 3 chips = 24 ingangen).
+// Bord 1 = dichtst bij de Pico (OUT-connector naar de Pico),
+// bord 2 hangt aan de IN-connector van bord 1, enzovoort.
+constexpr uint8_t NUM_BOARDS      = 2;
+constexpr uint8_t CHIPS_PER_BOARD = 3;
+constexpr uint8_t INPUTS_PER_BOARD = CHIPS_PER_BOARD * 8;
+constexpr uint8_t NUM_CHIPS  = NUM_BOARDS * CHIPS_PER_BOARD;
 constexpr uint8_t NUM_INPUTS = NUM_CHIPS * 8;
 
 constexpr uint32_t CLOCK_DELAY_US = 2;    // ~250 kHz; verhogen bij lange kabels
@@ -60,12 +66,15 @@ static void printHelp() {
 static void printLegend() {
   Serial.println();
   Serial.println(F("=== Ultimate Farming Controller - schuifregister-test ==="));
-  Serial.print(F("Chips: "));
+  Serial.print(F("Borden: "));
+  Serial.print(NUM_BOARDS);
+  Serial.print(F(", chips: "));
   Serial.print(NUM_CHIPS);
   Serial.print(F(", ingangen: "));
   Serial.println(NUM_INPUTS);
-  Serial.println(F("Bitvolgorde: per chip 8 bits (H..A), chip 1 = dichtst bij de Pico"));
-  Serial.println(F("Weergave: links bit 0, '1' = ingedrukt"));
+  Serial.println(F("Bitvolgorde: bord 1 (dichtst bij de Pico) eerst, per chip 8 bits (H..A)"));
+  Serial.println(F("Weergave: links bit 0, '|' scheidt borden, '1' = ingedrukt"));
+  Serial.println(F("Ingedrukt: globaal bitnummer (bord.bit)"));
   printHelp();
   Serial.println();
 }
@@ -75,7 +84,8 @@ static void printState() {
   Serial.print(millis());
   Serial.print(F(" ms] "));
   for (uint8_t i = 0; i < NUM_INPUTS; i++) {
-    if (i > 0 && i % 8 == 0) Serial.print(' ');
+    if (i > 0 && i % INPUTS_PER_BOARD == 0) Serial.print(F(" | "));
+    else if (i > 0 && i % 8 == 0) Serial.print(' ');
     Serial.print(stablePressed[i] ? '1' : '0');
   }
   Serial.print(F("  ingedrukt:"));
@@ -84,6 +94,11 @@ static void printState() {
     if (stablePressed[i]) {
       Serial.print(' ');
       Serial.print(i);
+      Serial.print('(');
+      Serial.print(i / INPUTS_PER_BOARD + 1);
+      Serial.print('.');
+      Serial.print(i % INPUTS_PER_BOARD);
+      Serial.print(')');
       any = true;
     }
   }
